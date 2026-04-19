@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoinHub - 废物交易员专用K线爽片</title>
+  <script src="https://unpkg.com/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; color: #fff; font-family: -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; }
+    .header { background: #1a1a1a; border-bottom: 1px solid #333; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 28px; font-weight: 900; color: #ff4757; cursor: pointer; }
+    .logo span { color: #ffa502; }
+    .lang-toggle { background: #252525; border: 1px solid #444; color: #fff; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    .tabs { background: #1a1a1a; padding: 0 20px; display: flex; gap: 4px; border-bottom: 1px solid #333; }
+    .tab { padding: 12px 20px; color: #8e8e8e; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab.active { color: #fff; border-bottom-color: #ff4757; }
+    .tab.sm-tab { color: #ff4757; }
+    .main { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    .hero-section { text-align: center; padding: 30px 20px; background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%); border-bottom: 1px solid #333; margin-bottom: 20px; }
+    .hero-title { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+    .hero-title span { color: #ff4757; }
+    .hero-subtitle { color: #8e8e8e; font-size: 16px; margin-bottom: 30px; }
+    .main-btn { display: inline-block; background: linear-gradient(135deg, #ff4757, #ff6b81); color: #fff; font-size: 18px; font-weight: 800; padding: 16px 40px; border-radius: 8px; border: none; cursor: pointer; text-decoration: none; }
+    .hero-hint { color: #8e8e8e; font-size: 13px; margin-top: 16px; }
+    .section-title { font-size: 14px; color: #8e8e8e; margin-bottom: 16px; text-transform: uppercase; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-bottom: 40px; }
+    .card { background: #1a1a1a; border-radius: 8px; overflow: hidden; cursor: pointer; border: 1px solid #333; }
+    .card.sm-card { border: 2px dashed #ff4757; }
+    .card-thumb { aspect-ratio: 16/10; background: #252525; position: relative; overflow: hidden; }
+    .card-logo { width: 100%; height: 100%; object-fit: cover; }
+    .video-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 8px; background: linear-gradient(transparent, rgba(0,0,0,0.8)); }
+    .video-play-icon { font-size: 24px; color: #fff; margin-bottom: 4px; }
+    .video-progress { height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; margin-bottom: 6px; }
+    .video-progress-bar { height: 100%; background: #ff4757; border-radius: 2px; }
+    .video-meta { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.7); }
+    .video-time { color: rgba(255,255,255,0.5); }
+    .welcome-container { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px; }
+    .welcome-logo { font-size: 64px; font-weight: 900; margin-bottom: 16px; }
+    .welcome-logo span { color: #ff4757; }
+    .welcome-title { font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 12px; text-align: center; }
+    .welcome-subtitle { color: #8e8e8e; font-size: 14px; margin-bottom: 40px; text-align: center; }
+    .welcome-buttons { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+    .welcome-btn { padding: 32px 48px; border-radius: 20px; font-weight: 700; cursor: pointer; border: 2px solid #333; background: #1a1a1a; color: #fff; transition: all 0.2s; width: 180px; height: 140px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+    .welcome-btn:hover { border-color: #ff4757; transform: scale(1.05); }
+    .welcome-btn.agent { background: linear-gradient(135deg, #ff4757, #ff6b81); border-color: #ff4757; }
+    .btn-icon { font-size: 36px; }
+    .btn-text { font-size: 16px; margin-top: 8px; }
+    .welcome-hint { color: #555; font-size: 12px; margin-top: 40px; text-align: center; }
+    .welcome-divider { width: 200px; height: 1px; background: #333; margin: 30px 0; }
+    .agent-btn { background: linear-gradient(135deg, #ff4757, #ff6b81); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .agent-btn-small { background: #252525; color: #fff; border: 1px solid #444; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .skill-detail { max-width: 600px; margin: 40px auto; padding: 0 20px; }
+    .skill-hero { text-align: center; padding: 40px 0; border-bottom: 1px solid #333; margin-bottom: 30px; }
+    .skill-logo { font-size: 64px; margin-bottom: 16px; }
+    .skill-hero h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .skill-subtitle { color: #8e8e8e; font-size: 14px; }
+    .skill-section { margin-bottom: 24px; }
+    .skill-section h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; color: #fff; }
+    .skill-section p { color: #8e8e8e; line-height: 1.6; }
+    .skill-section ul { color: #8e8e8e; line-height: 1.8; padding-left: 20px; }
+    .token-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .token-tag { background: #252525; padding: 6px 12px; border-radius: 16px; font-size: 12px; color: #ffa502; }
+    .skill-actions { display: flex; gap: 12px; margin-top: 30px; }
+    .agent-btn-full { flex: 1; background: #252525; color: #fff; border: 1px solid #444; padding: 14px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+    .card-info { padding: 12px; }
+    .card-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .card-symbol { color: #ffa502; font-weight: 700; }
+    .card-profit { font-size: 18px; font-weight: 800; }
+    .card-profit.positive { color: #2ed573; }
+    .card-profit.negative { color: #ff4757; }
+    .card-meta { font-size: 12px; color: #8e8e8e; }
+    .card-sm-label { background: #ff4757; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 2px; margin-left: 8px; }
+    .page { display: none; }
+    .page.show { display: block; }
+    .player-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .back-link { color: #8e8e8e; cursor: pointer; }
+    .back-link:hover { color: #fff; }
+    .page-nav-btns { display: flex; gap: 12px; }
+    .page-nav-btn { background: #333; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+    .page-nav-btn:disabled { opacity: 0.5; }
+    .sm-warning { background: rgba(255,71,87,0.15); border: 1px solid #ff4757; border-radius: 8px; padding: 12px; margin-bottom: 16px; display: none; }
+    .player-layout { display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+    .player-chart { background: #1a1a1a; border-radius: 12px; overflow: hidden; border: 1px solid #333; }
+    .player-chart-header { padding: 16px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; }
+    .player-symbol { font-size: 20px; font-weight: 800; }
+    .player-direction { font-size: 14px; padding: 4px 12px; border-radius: 4px; font-weight: 600; }
+    .player-direction.long { background: rgba(46,213,115,0.2); color: #2ed573; }
+    .player-direction.short { background: rgba(255,71,87,0.2); color: #ff4757; }
+    .player-chart-container { height: 400px; width: 100%; }
+    .player-info { background: #1a1a1a; border-radius: 12px; padding: 20px; border: 1px solid #333; }
+    .player-profit-big { font-size: 42px; font-weight: 900; text-align: center; margin-bottom: 8px; }
+    .player-profit-big.positive { color: #2ed573; }
+    .player-profit-big.negative { color: #ff4757; }
+    .player-entry { text-align: center; color: #8e8e8e; margin-bottom: 20px; }
+    .player-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: #252525; padding: 10px; border-radius: 8px; text-align: center; }
+    .stat-label { color: #8e8e8e; font-size: 11px; margin-bottom: 4px; }
+    .stat-value { font-size: 15px; font-weight: 700; }
+    .speed-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .speed-btn { padding: 10px; border-radius: 6px; border: 2px solid #333; background: #252525; color: #fff; font-weight: 700; cursor: pointer; }
+    .speed-btn.active { background: #ff4757; border-color: #ff4757; }
+    .play-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #ff4757, #ff6b81); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .play-btn.playing { background: linear-gradient(135deg, #ffa502, #ff9500); }
+    .share-box { background: #252525; padding: 14px; border-radius: 8px; margin-top: 16px; font-size: 12px; color: #8e8e8e; }
+    .share-box strong { color: #ffa502; }
+    .video-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: #1a1a1a; border-bottom: 1px solid #333; }
+    .video-header-left { display: flex; align-items: center; gap: 16px; }
+    .video-info { display: flex; align-items: center; gap: 12px; }
+    .video-channel-logo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .video-details { display: flex; flex-direction: column; gap: 4px; }
+    .video-title { font-size: 16px; font-weight: 600; color: #fff; }
+    .video-meta-row { display: flex; gap: 8px; font-size: 12px; color: #8e8e8e; }
+    .video-channel-name { color: #fff; }
+    .video-header-right { display: flex; gap: 8px; }
+    .video-content { display: flex; gap: 20px; padding: 20px; max-width: 1400px; margin: 0 auto; }
+    .video-main { flex: 1; }
+    .video-player-wrapper { background: #1a1a1a; border-radius: 12px; overflow: hidden; border: 1px solid #333; }
+    .video-progress-bar { height: 4px; background: #333; cursor: pointer; }
+    .video-progress-track { position: relative; height: 100%; }
+    .video-progress-fill { height: 100%; background: #ff4757; width: 0; transition: width 0.1s; }
+    .video-controls { display: flex; align-items: center; gap: 16px; padding: 12px 16px; }
+    .play-btn-large { width: 48px; height: 48px; border-radius: 50%; background: #ff4757; border: none; color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .play-btn-large:hover { background: #ff6b81; }
+    .video-time-display { color: #8e8e8e; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .speed-selector { display: flex; gap: 4px; margin-left: auto; }
+    .speed-selector .speed-btn { padding: 6px 12px; border-radius: 4px; border: 1px solid #333; background: #252525; color: #fff; cursor: pointer; font-size: 12px; }
+    .speed-selector .speed-btn.active { background: #ff4757; border-color: #ff4757; }
+    .video-tags { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .video-tag { background: #252525; padding: 6px 12px; border-radius: 16px; font-size: 12px; color: #8e8e8e; }
+    .share-section { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; background: #1a1a1a; border-radius: 8px; }
+    .share-label { color: #8e8e8e; font-size: 12px; }
+    .share-section span { color: #ffa502; font-size: 13px; }
+    .copy-btn { background: #ff4757; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-left: auto; }
+    .video-sidebar { width: 300px; }
+    .player-info-card { background: #1a1a1a; border-radius: 12px; padding: 20px; border: 1px solid #333; text-align: center; }
+    .profit-display { font-size: 48px; font-weight: 900; color: #2ed573; }
+    .profit-display.negative { color: #ff4757; }
+    .profit-label { color: #8e8e8e; font-size: 14px; margin-bottom: 16px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
+    .stat-item { background: #252525; padding: 12px; border-radius: 8px; }
+    .stat-item .stat-label { font-size: 11px; color: #8e8e8e; margin-bottom: 4px; }
+    .stat-item .stat-value { font-size: 14px; font-weight: 600; color: #fff; }
+    .token-direction { background: linear-gradient(135deg, #2ed573, #1db954); color: #fff; padding: 12px; border-radius: 8px; text-align: center; font-weight: 600; margin-top: 12px; }
+    .token-direction.short { background: linear-gradient(135deg, #ff4757, #e84a6a); }
+    @media (max-width: 900px) { .video-content { flex-direction: column; } .video-sidebar { width: 100%; } }
+    .custom-form { background: #1a1a1a; border-radius: 12px; padding: 32px; border: 1px solid #333; }
+    .custom-form h2 { font-size: 24px; margin-bottom: 8px; }
+    .custom-form > p { color: #8e8e8e; margin-bottom: 24px; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; color: #8e8e8e; font-size: 14px; margin-bottom: 8px; }
+    .form-input { width: 100%; background: #252525; border: 1px solid #333; border-radius: 8px; padding: 12px 16px; color: #fff; font-size: 16px; }
+    .logo-upload { display: flex; align-items: center; gap: 16px; }
+    .logo-preview { width: 64px; height: 64px; border-radius: 50%; background: #252525; display: flex; align-items: center; justify-content: center; font-size: 28px; border: 2px solid #333; }
+    .logo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .upload-btn { background: #252525; color: #fff; border: 1px dashed #444; padding: 12px 20px; border-radius: 8px; cursor: pointer; }
+    .type-select { display: flex; gap: 12px; }
+    .type-option { flex: 1; background: #252525; border: 2px solid #333; border-radius: 8px; padding: 16px; text-align: center; cursor: pointer; }
+    .type-option.selected { border-color: #ff4757; }
+    .type-icon { font-size: 24px; margin-bottom: 8px; }
+    .type-name { font-size: 14px; font-weight: 600; color: #fff; }
+    .type-desc { font-size: 12px; color: #8e8e8e; margin-top: 4px; }
+    .submit-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #ff4757, #ff6b81); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .disclaimer { background: rgba(255,71,87,0.1); border: 1px solid #ff4757; border-radius: 8px; padding: 16px; margin-top: 24px; font-size: 12px; color: #ff4757; text-align: center; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: #1a1a1a; border-radius: 12px; max-width: 500px; width: 100%; padding: 32px; border: 1px solid #333; }
+    .modal h2 { font-size: 24px; margin-bottom: 16px; }
+    .modal p { color: #8e8e8e; margin-bottom: 24px; }
+    .skill-link-box { background: #252525; padding: 16px; border-radius: 8px; margin-bottom: 20px; word-break: break-all; font-family: monospace; font-size: 12px; color: #ffa502; }
+    .modal-btn { width: 100%; padding: 14px; border-radius: 6px; border: none; font-weight: 700; cursor: pointer; }
+    .modal-btn.primary { background: linear-gradient(135deg, #ff4757, #ff6b81); color: #fff; }
+    .modal-btn.secondary { background: #333; color: #fff; margin-top: 10px; }
+    @media (max-width: 900px) { .player-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="welcomePage" class="page show">
+    <div class="welcome-container">
+      <div class="welcome-logo">COIN<span>HUB</span></div>
+      <div class="welcome-title">废物交易员视频网</div>
+      <div class="welcome-subtitle">看K线爽片，模拟盈亏</div>
+      <div class="welcome-buttons">
+        <button class="welcome-btn" onclick="enterAsHuman()">
+          <span class="btn-icon">👤</span>
+          <span class="btn-text">我是人类</span>
+        </button>
+        <button class="welcome-btn agent" onclick="enterAsAgent()">
+          <span class="btn-icon">🤖</span>
+          <span class="btn-text">我是AI Agent</span>
+        </button>
+      </div>
+      <div class="welcome-divider"></div>
+      <div class="welcome-hint">点"我是人类"进入视频主页 · 点"我是AI Agent"获取Skill链接</div>
+    </div>
+  </div>
+
+  <div id="homePage" class="page">
+    <header class="header">
+      <div class="logo" onclick="goBackToHome()">COIN<span>HUB</span></div>
+      <button class="agent-btn-small" onclick="agentMode()">🤖 AI</button>
+    </header>
+    <div class="hero-section">
+      <h1 class="hero-title"><span>废物交易员</span>视频网</h1>
+      <p class="hero-subtitle">看K线爽片，模拟盈亏</p>
+    </div>
+    <div class="tabs">
+      <div class="tab active" data-category="all" onclick="filterCategory('all')">全部</div>
+      <div class="tab" data-category="meme" onclick="filterCategory('meme')">Meme币</div>
+      <div class="tab" data-category="stock" onclick="filterCategory('stock')">美股</div>
+      <div class="tab sm-tab" data-category="sm" onclick="filterCategory('sm')">SM</div>
+      <div class="tab" onclick="goCustom()">自定义</div>
+    </div>
+    <div class="main">
+      <div class="section-title">模拟K线 · 数据仅供娱乐</div>
+      <div class="grid" id="videoGrid"></div>
+    </div>
+  </div>
+
+  <div id="playerPage" class="page">
+    <div class="video-header">
+      <div class="video-header-left">
+        <div class="back-link" onclick="goBackToHome()">← 返回</div>
+        <div class="video-info">
+          <img class="video-channel-logo" id="videoLogo" src="" alt="logo">
+          <div class="video-details">
+            <div class="video-title" id="videoTitle">$DOGE K线爽片</div>
+            <div class="video-meta-row">
+              <span class="video-channel-name" id="videoChannel">CoinHub</span>
+              <span class="video-views" id="videoViews">12.5K views</span>
+              <span class="video-time" id="videoTimeAgo">3 days ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="video-header-right">
+        <button class="page-nav-btn" id="prevBtn" onclick="prevVideo()">◀</button>
+        <button class="page-nav-btn" id="nextBtn" onclick="nextVideo()">▶</button>
+      </div>
+    </div>
+
+    <div class="video-content">
+      <div class="video-main">
+        <div class="video-player-wrapper">
+          <div class="player-chart-container" id="playerChart"></div>
+          <div class="video-progress-bar">
+            <div class="video-progress-track" id="videoProgressTrack">
+              <div class="video-progress-fill" id="videoProgressFill"></div>
+            </div>
+          </div>
+          <div class="video-controls">
+            <button class="play-btn-large" id="playBtn" onclick="togglePlay()">▶</button>
+            <div class="video-time-display">
+              <span id="currentTime">0:00</span> / <span id="totalTime">0:50</span>
+            </div>
+            <div class="speed-selector">
+              <button class="speed-btn active" data-speed="1" onclick="setSpeed(1)">1x</button>
+              <button class="speed-btn" data-speed="2" onclick="setSpeed(2)">2x</button>
+              <button class="speed-btn" data-speed="4" onclick="setSpeed(4)">4x</button>
+              <button class="speed-btn" data-speed="8" onclick="setSpeed(8)">8x</button>
+            </div>
+          </div>
+        </div>
+        <div class="video-tags">
+          <span class="video-tag">#K线爽片</span>
+          <span class="video-tag" id="videoTagTicker">$DOGE</span>
+          <span class="video-tag" id="videoTagProfit">+150%</span>
+        </div>
+        <div class="share-section">
+          <span class="share-label">分享：</span>
+          <span id="shareText">"我在CoinHub用1000u翻了3倍！"</span>
+          <button class="copy-btn" onclick="copyShareText()">复制</button>
+        </div>
+      </div>
+      <div class="video-sidebar">
+        <div class="player-info-card">
+          <div class="profit-display" id="playerProfit">+0%</div>
+          <div class="profit-label">模拟收益率</div>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-label">入场金额</div>
+              <div class="stat-value">$1000</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">入场价格</div>
+              <div class="stat-value" id="playerEntry">$0.00</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">当前价格</div>
+              <div class="stat-value" id="playerExit">$0.00</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">模拟盈亏</div>
+              <div class="stat-value" id="playerPnl">$0</div>
+            </div>
+          </div>
+        </div>
+        <div class="token-direction" id="playerDirection">做多</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="customPage" class="page">
+    <div class="main">
+      <div class="back-link" onclick="goBackToHome()" style="margin-bottom:20px;">← 返回首页</div>
+      <div class="custom-form">
+        <h2>自定义代币</h2>
+        <p>上传Logo输入Ticker，生成专属K线模拟页面</p>
+        <div class="form-group">
+          <label class="form-label">代币图标</label>
+          <div class="logo-upload">
+            <div class="logo-preview" id="logoPreview">💰</div>
+            <label class="upload-btn">
+              上传图片
+              <input type="file" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ticker</label>
+          <input type="text" class="form-input" id="tickerInput" placeholder="$DOGE" maxlength="20" oninput="updateLogoPreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">类型</label>
+          <div class="type-select">
+            <div class="type-option selected" id="typeNormal" onclick="selectType('normal')">
+              <div class="type-icon">↑</div>
+              <div class="type-name">普通</div>
+              <div class="type-desc">生成上涨K线</div>
+            </div>
+            <div class="type-option" id="typeSm" onclick="selectType('sm')">
+              <div class="type-icon">↓</div>
+              <div class="type-name">SM</div>
+              <div class="type-desc">生成下跌K线</div>
+            </div>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="generateCustom()">生成K线 →</button>
+      </div>
+      <div class="disclaimer">⚠️ 免责声明：本产品仅供娱乐，不构成任何投资建议。所有K线数据均为模拟生成，与真实市场无关。</div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="skillModal">
+    <div class="modal">
+      <h2>🤖 AI学习此Skill</h2>
+      <p>复制以下链接，发送给AI工具，让AI学会这个技能。</p>
+      <div class="skill-link-box" id="skillLink"></div>
+      <button class="modal-btn primary" onclick="copySkillLink()">复制链接</button>
+      <button class="modal-btn secondary" onclick="closeSkillModal()">关闭</button>
+    </div>
+  </div>
+
+  <div id="skillPage" class="page">
+    <header class="header">
+      <div class="logo" onclick="goBackToHome()">COIN<span>HUB</span></div>
+    </header>
+    <div class="skill-detail">
+      <div class="skill-hero">
+        <div class="skill-logo">🤖</div>
+        <h1>CoinHub K线爽片生成器</h1>
+        <p class="skill-subtitle">废物交易员视频网 · AI Agent专用</p>
+      </div>
+      <div class="skill-info">
+        <div class="skill-section">
+          <h3>功能描述</h3>
+          <p>模拟加密货币K线走势图，支持多种代币（Meme币、美股等），生成动态K线视频预览。可自定义涨跌方向、收益比例，模拟真实交易体验。</p>
+        </div>
+        <div class="skill-section">
+          <h3>使用方式</h3>
+          <ul>
+            <li>在主页浏览不同代币的K线模拟视频</li>
+            <li>点击任意视频进入播放页</li>
+            <li>点击播放按钮观看K线动态走势图</li>
+            <li>可调节播放速度（1x/2x/4x/8x）</li>
+          </ul>
+        </div>
+        <div class="skill-section">
+          <h3>支持的代币</h3>
+          <div class="token-tags">
+            <span class="token-tag">$DOGE</span>
+            <span class="token-tag">$PEPE</span>
+            <span class="token-tag">$FWOG</span>
+            <span class="token-tag">$POPCAT</span>
+            <span class="token-tag">$GOAT</span>
+            <span class="token-tag">$AAPL</span>
+            <span class="token-tag">$TSLA</span>
+            <span class="token-tag">$NVDA</span>
+          </div>
+        </div>
+        <div class="skill-section">
+          <h3>适用场景</h3>
+          <ul>
+            <li>社交媒体内容创作</li>
+            <li>交易策略演示</li>
+            <li>社区分享传播</li>
+          </ul>
+        </div>
+        <div class="skill-actions">
+          <button class="main-btn" onclick="enterAsHuman()">开始使用</button>
+          <button class="agent-btn-full" onclick="copySkillLinkFromPage()">复制Skill链接</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+let isChinese = true;
+let currentCategory = "all";
+let allVideos = [];
+let filteredVideos = [];
+let currentVideoIndex = 0;
+let currentVideo = null;
+let chart = null;
+let candleSeries = null;
+let isPlaying = false;
+let playInterval = null;
+let currentSpeed = 2;
+let candleData = [];
+let currentStep = 0;
+
+const EMOJI_MAP = {
+  "$DOGE": "🐕", "$PEPE": "🐸", "$FWOG": "🐟", "$POPCAT": "🐱", "$GOAT": "🐐",
+  "$AAPL": "🍎", "$GOOGL": "🔍", "$MSFT": "🪟", "$AMZN": "📦", "$META": "📘", "$NVDA": "🎮", "$TSLA": "🚗",
+  "$BABA": "🧅", "$PDD": "🛒", "$JD": "📱"
+};
+
+function getEmoji(ticker) {
+  return EMOJI_MAP[ticker] || "💰";
+}
+
+const GRADIENT_MAP = {
+  "$DOGE": "linear-gradient(135deg, #f5c11e 0%, #c49b26 100%)",
+  "$PEPE": "linear-gradient(135deg, #1a8c1a 0%, #0d5c0d 100%)",
+  "$FWOG": "linear-gradient(135deg, #6b4ce6 0%, #4a2eb8 100%)",
+  "$POPCAT": "linear-gradient(135deg, #ff6b8a 0%, #e84a6a 100%)",
+  "$GOAT": "linear-gradient(135deg, #c49b26 0%, #8b6914 100%)",
+  "$AAPL": "linear-gradient(135deg, #555555 0%, #333333 100%)",
+  "$GOOGL": "linear-gradient(135deg, #4285f4 0%, #1a56db 100%)",
+  "$MSFT": "linear-gradient(135deg, #00a4ef 0%, #0078d4 100%)",
+  "$AMZN": "linear-gradient(135deg, #ff9900 0%, #e68a00 100%)",
+  "$META": "linear-gradient(135deg, #0866ff 0%, #0056b3 100%)",
+  "$NVDA": "linear-gradient(135deg, #76b900 0%, #508f00 100%)",
+  "$TSLA": "linear-gradient(135deg, #cc0000 0%, #a30000 100%)",
+  "$BABA": "linear-gradient(135deg, #ff5722 0%, #e64a19 100%)",
+  "$PDD": "linear-gradient(135deg, #dc3545 0%, #c82333 100%)",
+  "$JD": "linear-gradient(135deg, #e1251b 0%, #c41e16 100%)"
+};
+
+function getGradient(ticker) {
+  return GRADIENT_MAP[ticker] || "linear-gradient(135deg, #1a1a1a 0%, #252525 100%)";
+}
+
+const PRESET_TOKENS = {
+  meme: [
+    { ticker: "$DOGE", name: "Dogecoin", logo: "https://assets.coingecko.com/coins/images/5/large/dogecoin.png?1697031414" },
+    { ticker: "$PEPE", name: "Pepe", logo: "https://assets.coingecko.com/coins/images/24453/large/pepe-token.png?1697058770" },
+    { ticker: "$FWOG", name: "FWOG", logo: "https://assets.coingecko.com/coins/images/33784/large/fwog.png?1702523070" },
+    { ticker: "$POPCAT", name: "Popcat", logo: "https://assets.coingecko.com/coins/images/30196/large/popcat.png?1698212050" },
+    { ticker: "$GOAT", name: "Goatseus Maximus", logo: "https://assets.coingecko.com/coins/images/28250/large/goat.png?1695195397" },
+  ],
+  stock: {
+    tech: [
+      { ticker: "$AAPL", name: "Apple", logo: "https://logo.clearbit.com/apple.com" },
+      { ticker: "$GOOGL", name: "Google", logo: "https://logo.clearbit.com/google.com" },
+      { ticker: "$MSFT", name: "Microsoft", logo: "https://logo.clearbit.com/microsoft.com" },
+      { ticker: "$AMZN", name: "Amazon", logo: "https://logo.clearbit.com/amazon.com" },
+      { ticker: "$META", name: "Meta", logo: "https://logo.clearbit.com/meta.com" },
+      { ticker: "$NVDA", name: "NVIDIA", logo: "https://logo.clearbit.com/nvidia.com" },
+      { ticker: "$TSLA", name: "Tesla", logo: "https://logo.clearbit.com/tesla.com" },
+    ],
+    china: [
+      { ticker: "$BABA", name: "Alibaba", logo: "https://logo.clearbit.com/alibaba.com" },
+      { ticker: "$PDD", name: "PDD Holdings", logo: "https://logo.clearbit.com/pinduoduo.com" },
+      { ticker: "$JD", name: "JD.com", logo: "https://logo.clearbit.com/jd.com" },
+    ]
+  }
+};
+
+function generateCandleData(symbol, isUp, count) {
+  const data = [];
+  const basePrice = 50 + Math.random() * 50;
+  const volatility = 0.025;
+  const startTime = Math.floor(Date.now() / 1000);
+  let currentPrice = basePrice;
+  const totalGain = isUp ? 0.6 : -0.4;
+  for (let i = 0; i < count; i++) {
+    const progress = i / count;
+    const targetTrend = isUp ? 1 + progress * totalGain : 1 - progress * Math.abs(totalGain);
+    const targetPrice = basePrice * targetTrend;
+    const trendWeight = 0.3;
+    const noiseWeight = 0.7;
+    const trendDelta = (targetPrice - currentPrice) * trendWeight;
+    const noiseDelta = (Math.random() - 0.48) * currentPrice * volatility;
+    currentPrice = currentPrice + trendDelta + noiseDelta;
+    const range = currentPrice * volatility * 1.5;
+    const open = currentPrice - range * (Math.random() - 0.3);
+    const close = currentPrice + range * (Math.random() - 0.5);
+    const high = Math.max(open, close) + range * Math.random() * 0.8;
+    const low = Math.min(open, close) - range * Math.random() * 0.8;
+    data.push({ time: startTime + i * 60, open, high, low, close });
+  }
+  return data;
+}
+
+function generateVideos() {
+  allVideos = [];
+  PRESET_TOKENS.meme.forEach(token => {
+    allVideos.push({ id: token.ticker, ticker: token.ticker, name: token.name, logo: token.logo, category: "meme", direction: "long", profitPercent: Math.random() * 150 + 50, isSM: false });
+  });
+  [...PRESET_TOKENS.stock.tech, ...PRESET_TOKENS.stock.china].forEach(token => {
+    allVideos.push({ id: token.ticker, ticker: token.ticker, name: token.name, logo: token.logo, category: "stock", direction: "long", profitPercent: Math.random() * 80 + 10, isSM: false });
+  });
+  [...PRESET_TOKENS.meme, ...PRESET_TOKENS.stock.tech].slice(0, 5).forEach(token => {
+    allVideos.push({ id: token.ticker + "-sm", ticker: token.ticker, name: token.name, logo: token.logo, category: "sm", direction: "short", profitPercent: -(Math.random() * 40 + 20), isSM: true });
+  });
+}
+
+function renderGrid() {
+  const grid = document.getElementById("videoGrid");
+  if (currentCategory === "all") filteredVideos = allVideos.filter(v => !v.isSM);
+  else if (currentCategory === "sm") filteredVideos = allVideos.filter(v => v.isSM);
+  else filteredVideos = allVideos.filter(v => v.category === currentCategory && !v.isSM);
+  const viewCounts = filteredVideos.map(() => Math.floor(Math.random() * 50000) + 1000);
+  const timeAgo = ["2h", "5h", "12h", "1d", "3d", "1w"][Math.floor(Math.random() * 6)];
+  const profitDisplay = Math.abs(filteredVideos[0]?.profitPercent || 0);
+  grid.innerHTML = filteredVideos.map((v, idx) => `
+    <div class="card ${v.isSM ? "sm-card" : ""}" onclick="playVideo(${idx})">
+      <div class="card-thumb">
+        <img class="card-logo" src="${v.logo}" alt="${v.ticker}" onerror="this.style.display='none'; this.parentElement.style.background='${getGradient(v.ticker)}'; this.parentElement.innerHTML+='<div style=position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:40px;font-weight:bold;color:rgba(255,255,255,0.9);>${v.ticker.replace("$","")}</div>'">
+        <div class="video-overlay">
+          <div class="video-play-icon">▶</div>
+          <div class="video-progress"><div class="video-progress-bar" style="width:${Math.min(profitDisplay, 100)}%"></div></div>
+          <div class="video-meta">
+            <span class="video-views">${(viewCounts[idx] / 1000).toFixed(1)}K views</span>
+            <span class="video-time">${timeAgo}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-info">
+        <div class="card-title"><span class="card-symbol">${v.ticker}</span>${v.isSM ? '<span class="card-sm-label">SM</span>' : ""}</div>
+        <div class="card-profit ${v.profitPercent >= 0 ? "positive" : "negative"}">${v.profitPercent >= 0 ? "+" : ""}${v.profitPercent.toFixed(0)}%</div>
+        <div class="card-meta">${v.isSM ? "SM模式" : v.category === "stock" ? "美股" : "Meme币"}</div>
+      </div>
+    </div>
+  `).join("");
+  filteredVideos.forEach(v => renderMiniChart(v));
+}
+
+function renderMiniChart(video) {
+  const container = document.getElementById("chart-" + video.id);
+  if (!container) return;
+  const miniChart = LightweightCharts.createChart(container, {
+    width: container.clientWidth, height: container.clientHeight,
+    layout: { background: { color: "#252525" }, textColor: "#8e8e8e" },
+    grid: { vertLines: { visible: false }, horzLines: { visible: false } },
+    rightPriceScale: { visible: false }, timeScale: { visible: false },
+    crosshair: { mode: 0 }, handleScale: false, handleScroll: false
+  });
+  const series = miniChart.addCandlestickSeries({
+    upColor: "#2ed573", downColor: "#ff4757",
+    borderUpColor: "#2ed573", borderDownColor: "#ff4757",
+    wickUpColor: "#2ed573", wickDownColor: "#ff4757"
+  });
+  series.setData(generateCandleData(video.ticker, video.direction === "long", 15));
+  miniChart.timeScale().fitContent();
+}
+
+function filterCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.category === cat));
+  renderGrid();
+}
+
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("show"));
+  document.getElementById(pageId).classList.add("show");
+}
+
+function goHome() { history.pushState(null, "", window.location.pathname); showPage("welcomePage"); stopPlay(); }
+function goBackToHome() { history.pushState(null, "", "/home"); showPage("homePage"); stopPlay(); }
+function goCustom() { history.pushState(null, "", "/custom"); showPage("customPage"); stopPlay(); }
+function openSkillModal() { document.getElementById("skillLink").textContent = window.location.origin + "/#skill"; document.getElementById("skillModal").classList.add("show"); }
+function enterAsHuman() { history.pushState(null, "", "/home"); showPage("homePage"); }
+function enterAsAgent() { history.pushState(null, "", "/skill"); showPage("skillPage"); }
+function agentMode() { history.pushState(null, "", "/#/skill"); openSkillModal(); }
+function closeSkillModal() { document.getElementById("skillModal").classList.remove("show"); }
+function copySkillLink() { navigator.clipboard.writeText(document.getElementById("skillLink").textContent).then(() => { alert("链接已复制！"); closeSkillModal(); }); }
+function copySkillLinkFromPage() { navigator.clipboard.writeText(window.location.origin + "/#skill").then(() => { alert("链接已复制！"); }); }
+function copyShareText() { navigator.clipboard.writeText(document.getElementById("shareText").textContent).then(() => { alert("分享文案已复制！"); }); }
+
+function playVideo(index) {
+  if (index < 0 || index >= filteredVideos.length) return;
+  currentVideoIndex = index;
+  currentVideo = filteredVideos[index];
+  history.pushState(null, "", "/play/" + encodeURIComponent(currentVideo.id));
+  showPage("playerPage");
+  const views = Math.floor(Math.random() * 50000) + 1000;
+  const timeAgo = ["2h", "5h", "12h", "1d", "3d", "1w"][Math.floor(Math.random() * 6)];
+  document.getElementById("videoLogo").src = currentVideo.logo;
+  document.getElementById("videoLogo").onerror = function() { this.style.display = 'none'; };
+  document.getElementById("videoTitle").textContent = currentVideo.ticker + " K线爽片";
+  document.getElementById("videoViews").textContent = (views / 1000).toFixed(1) + "K views";
+  document.getElementById("videoTimeAgo").textContent = timeAgo + " ago";
+  document.getElementById("videoTagTicker").textContent = currentVideo.ticker;
+  document.getElementById("videoTagProfit").textContent = (currentVideo.profitPercent >= 0 ? "+" : "") + currentVideo.profitPercent.toFixed(0) + "%";
+  const shareText = currentVideo.isSM
+    ? `"我在CoinHub做空${currentVideo.ticker}，模拟亏了${Math.abs(currentVideo.profitPercent).toFixed(0)}%！"#${currentVideo.ticker} #K线爽片`
+    : `"我在CoinHub用1000u翻了${(currentVideo.profitPercent / 100 + 1).toFixed(1)}倍！"#${currentVideo.ticker} #K线爽片`;
+  document.getElementById("shareText").textContent = shareText;
+  const profitEl = document.getElementById("playerProfit");
+  profitEl.textContent = (currentVideo.profitPercent >= 0 ? "+" : "") + currentVideo.profitPercent.toFixed(0) + "%";
+  profitEl.className = "profit-display " + (currentVideo.profitPercent >= 0 ? "positive" : "negative");
+  const directionEl = document.getElementById("playerDirection");
+  directionEl.textContent = currentVideo.isSM ? "做空" : "做多";
+  directionEl.className = "token-direction " + (currentVideo.isSM ? "short" : "");
+  candleData = generateCandleData(currentVideo.ticker, !currentVideo.isSM, 50);
+  currentStep = 0;
+  document.getElementById("videoProgressFill").style.width = "0%";
+  initPlayerChart();
+  updatePlayerStats();
+  isPlaying = false;
+  updatePlayButton();
+  updateNavButtons();
+}
+
+function prevVideo() { if (currentVideoIndex > 0) playVideo(currentVideoIndex - 1); }
+function nextVideo() { if (currentVideoIndex < filteredVideos.length - 1) playVideo(currentVideoIndex + 1); }
+function updateNavButtons() { document.getElementById("prevBtn").disabled = currentVideoIndex <= 0; document.getElementById("nextBtn").disabled = currentVideoIndex >= filteredVideos.length - 1; }
+
+function updatePlayerStats() {
+  if (!currentVideo || candleData.length === 0) return;
+  const idx = Math.min(currentStep, candleData.length - 1);
+  const firstCandle = candleData[0];
+  const lastCandle = candleData[idx];
+  const profitPercent = ((lastCandle.close - firstCandle.open) / firstCandle.open) * 100;
+  const profit = 1000 * profitPercent / 100;
+  document.getElementById("playerEntry").textContent = "$" + firstCandle.open.toFixed(2);
+  document.getElementById("playerExit").textContent = "$" + lastCandle.close.toFixed(2);
+  document.getElementById("playerPnl").textContent = (profit >= 0 ? "+$" : "-$") + Math.abs(profit).toFixed(0);
+  const progress = ((currentStep + 1) / candleData.length) * 100;
+  document.getElementById("videoProgressFill").style.width = progress + "%";
+  document.getElementById("currentTime").textContent = formatTime(currentStep + 1);
+  document.getElementById("totalTime").textContent = formatTime(candleData.length);
+}
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return mins + ":" + secs.toString().padStart(2, "0");
+}
+
+function initPlayerChart() {
+  const container = document.getElementById("playerChart");
+  container.innerHTML = "";
+  if (chart) { chart.remove(); chart = null; candleSeries = null; }
+  chart = LightweightCharts.createChart(container, {
+    width: container.offsetWidth || 800, height: 400,
+    layout: { background: { color: "#1a1a1a" }, textColor: "#8e8e8e" },
+    grid: { vertLines: { color: "#252525" }, horzLines: { color: "#252525" } },
+    rightPriceScale: { borderColor: "#333" },
+    timeScale: { borderColor: "#333", timeVisible: true, secondsVisible: false },
+    crosshair: { mode: 1 }
+  });
+  candleSeries = chart.addCandlestickSeries({
+    upColor: "#2ed573", downColor: "#ff4757",
+    borderUpColor: "#2ed573", borderDownColor: "#ff4757",
+    wickUpColor: "#2ed573", wickDownColor: "#ff4757"
+  });
+  candleSeries.setData([candleData[0]]);
+  currentStep = 0;
+}
+
+function setSpeed(speed) {
+  currentSpeed = speed;
+  document.querySelectorAll(".speed-btn").forEach(btn => btn.classList.toggle("active", parseInt(btn.dataset.speed) === speed));
+}
+
+function togglePlay() { if (isPlaying) stopPlay(); else startPlay(); }
+
+function startPlay() {
+  if (!currentVideo || candleData.length === 0) return;
+  if (currentStep >= candleData.length - 1) { currentStep = 0; }
+  isPlaying = true;
+  updatePlayButton();
+  playInterval = setInterval(() => {
+    if (currentStep >= candleData.length - 1) { stopPlay(); return; }
+    currentStep++;
+    candleSeries.setData(candleData.slice(0, currentStep + 1));
+    updatePlayerStats();
+  }, 1000 / currentSpeed);
+}
+
+function stopPlay() { isPlaying = false; if (playInterval) { clearInterval(playInterval); playInterval = null; } updatePlayButton(); }
+
+function updatePlayButton() {
+  const btn = document.getElementById("playBtn");
+  if (!btn) return;
+  if (isPlaying) { btn.textContent = "⏸"; btn.classList.add("playing"); }
+  else { btn.textContent = currentStep >= candleData.length - 1 ? "↻" : "▶"; btn.classList.remove("playing"); }
+}
+
+let customLogoBase64 = null;
+let selectedType = "normal";
+
+function handleLogoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => { customLogoBase64 = e.target.result; document.getElementById("logoPreview").innerHTML = '<img src="' + customLogoBase64 + '" alt="logo">'; };
+  reader.readAsDataURL(file);
+}
+
+function updateLogoPreview() {
+  const ticker = document.getElementById("tickerInput").value.trim();
+  const preview = document.getElementById("logoPreview");
+  if (!ticker) preview.textContent = "💰";
+  else if (!customLogoBase64) preview.textContent = ticker.charAt(0).toUpperCase();
+}
+
+function selectType(type) {
+  selectedType = type;
+  document.getElementById("typeNormal").classList.toggle("selected", type === "normal");
+  document.getElementById("typeSm").classList.toggle("selected", type === "sm");
+}
+
+function generateCustom() {
+  const ticker = document.getElementById("tickerInput").value.trim();
+  if (!ticker) { alert("请输入Ticker"); return; }
+  const displayTicker = ticker.startsWith("$") ? ticker : "$" + ticker;
+  const customVideo = {
+    id: "custom-" + Date.now(), ticker: displayTicker, name: ticker.replace("$", ""),
+    emoji: customLogoBase64 ? "" : ticker.charAt(0).toUpperCase(),
+    category: "custom", direction: selectedType === "sm" ? "short" : "long",
+    profitPercent: selectedType === "sm" ? -(Math.random() * 40 + 20) : (Math.random() * 150 + 50),
+    isSM: selectedType === "sm"
+  };
+  filteredVideos = [customVideo, ...filteredVideos];
+  playVideo(0);
+}
+
+function init() {
+  generateVideos();
+  renderGrid();
+  var fullUrl = window.location.href;
+  if (fullUrl.indexOf("/home") !== -1) {
+    showPage("homePage");
+  } else if (fullUrl.indexOf("/skill") !== -1 || fullUrl.indexOf("#skill") !== -1) {
+    showPage("skillPage");
+  } else if (fullUrl.indexOf("/custom") !== -1 || fullUrl.indexOf("#custom") !== -1) {
+    showPage("customPage");
+  } else if (fullUrl.indexOf("/play/") !== -1 || fullUrl.indexOf("#play/") !== -1) {
+    showPage("homePage");
+    var id = "";
+    if (fullUrl.indexOf("/play/") !== -1) {
+      var parts = fullUrl.split("/play/");
+      id = decodeURIComponent(parts[parts.length - 1]);
+    } else {
+      var parts2 = fullUrl.split("#play/");
+      id = decodeURIComponent(parts2[parts2.length - 1]);
+    }
+    var idx = allVideos.findIndex(function(v) { return v.id === id; });
+    if (idx !== -1) {
+      var cat = allVideos[idx].category;
+      if (allVideos[idx].isSM) cat = "sm";
+      filterCategory(cat);
+      playVideo(filteredVideos.findIndex(function(v) { return v.id === id; }));
+    }
+  } else {
+    showPage("welcomePage");
+  }
+}
+
+document.getElementById("skillModal").addEventListener("click", function(e) { if (e.target === this) closeSkillModal(); });
+init();
+</script>
+</body>
+</html>
